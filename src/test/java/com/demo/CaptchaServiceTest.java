@@ -50,4 +50,24 @@ class CaptchaServiceTest {
         assertFalse(captchaService.verify("   "));
         assertFalse(captchaService.verify("1234"));
     }
+
+    @Test
+    @DisplayName("C-5 验证码超过有效期后应校验失败")
+    void testVerifyExpiredCode() throws InterruptedException {
+        CaptchaService shortLived = new CaptchaService(1L);
+        String code = shortLived.generate();
+        Thread.sleep(20L);
+        assertFalse(shortLived.verify(code));
+    }
+
+    @Test
+    @DisplayName("C-6 重新生成验证码后旧验证码立即失效")
+    void testRegenerateInvalidatesOldCode() {
+        String oldCode = captchaService.generate();
+        String newCode = captchaService.generate();
+        if (!oldCode.equals(newCode)) {
+            assertFalse(captchaService.verify(oldCode));
+        }
+        assertTrue(captchaService.verify(newCode));
+    }
 }
